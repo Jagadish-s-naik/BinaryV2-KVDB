@@ -35,6 +35,7 @@ From the repository root (use `python` or `python3`):
 | `python kvdb serve <path> [--max-bytes N]` | Long-running mode: read commands on stdin, print `ACK <id>` after each durable write |
 | `python kvdb compact <path>` | Rewrite the file with only live data so it can shrink |
 | `python kvdb checkpoint <path>` | Append an in-line snapshot frame of the live index for sub-50ms fast startup |
+| `python kvdb tui [path]` | Launch interactive Terminal User Interface (TUI) studio |
 
 `--max-bytes N` caps the file size. A write that would exceed it fails with `ERROR DISK_FULL <message>`, writes nothing, and leaves the database readable. Other errors print `ERROR <code> <message>`, and the exit code is non-zero.
 
@@ -95,6 +96,24 @@ python torture --iterations 1   --seed 1   --mode scale
 Modes: `default`, `contention`, `large-values`, `large-batches`, `compaction`, `recovery-crash`, `disk-full`, `crash-points`, `scale`.
 `python torture --self-test` runs an independent 16-scenario test suite proving that the oracle catches lost writes, partial batches, corrupted tail bytes, alien keys, invalid batch orderings, raw binary format/CRC corruptions, and live fault injections.
 Each iteration starts `serve`, sends random operations from concurrent writers, records every ACK in its own oracle file, kills the process with SIGKILL (`TerminateProcess` on Windows) at a random moment (with microsecond-precision latency-adaptive kill strikes), then restarts it, runs `check`, and compares `dump --hex` against the oracle. It prints one line per iteration and a final pass/fail count, and stops at the first failure with expected vs found and the operation ids. When a failure occurs, the tool generates a self-contained reproducer script in `<workdir>/failure-<seed>-<iter>/reproduce.py` containing raw binary byte context inspection and an `oracle.log` timeline replay, an invariant violation report (`report.md`), and optional automatic packaging via `--zip-failure`. The seed reproduces the operation stream and the kill delays, but not the exact instruction at which a timed kill lands. The `crash-points` mode (and the `KVDB_CRASH_POINT` environment variable) makes the engine kill itself at a named point, which is deterministic. For full specification details, see [docs/TORTURE_SPEC.md](docs/TORTURE_SPEC.md).
+
+### Terminal User Interface (TUI Studio)
+
+Launch the zero-dependency interactive terminal dashboard:
+
+```bash
+python kvdb tui [path]
+# Or run as a module:
+python -m tui [path]
+```
+
+Features:
+- **Key Registry (`[1]`)**: Live search filter (`/`), Put/Edit modal (`P`), Delete (`D`), Plaintext/Hex dual viewer (`H`), Compaction (`C`), Checkpoint (`X`), Open/Switch DB (`O`).
+- **WAL & Frame Timeline (`[2]`)**: 24-byte header inspection, frame table, CRC verification, and operation/checkpoint decoder.
+- **Storage & Health (`[3]`)**: Visual fragmentation meters, op composition gauge, compaction advisor, and invariant scorecard.
+- **Server Console & REPL (`[4]`)**: Interactive traffic console connected to `kvdb serve`, microsecond latency sparkline, and benchmark bursts (`B`).
+- **Torture & Resilience Deck (`[5]`)**: Fault injection control, 16-scenario self-test (`S`), and quick stress tests (`Q`).
+- **Universal Controls**: `T` (cycle Cyberpunk, Nord Frost, Monokai Amber themes), `?` (help cheatsheet), `q` (quit).
 
 ### Diagnostic & WAL Inspector
 

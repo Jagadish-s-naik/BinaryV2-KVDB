@@ -186,3 +186,16 @@ def cmd_checkpoint(path: str) -> int:
     except Exception as e:
         print(f"ERROR INTERNAL {e}")
         return 1
+
+
+def cmd_tui(path: str | None = None) -> int:
+    """Launch the interactive Terminal User Interface (TUI) studio."""
+    try:
+        from tui.app import App
+        app = App(path)
+        app.run()
+        return 0
+    except Exception as e:
+        print(f"ERROR INTERNAL Failed to start TUI: {e}", file=sys.stderr)
+        return 1
+

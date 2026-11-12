@@ -14,6 +14,7 @@ from kvdb.cli import (
     cmd_get,
     cmd_open,
     cmd_put,
+    cmd_tui,
 )
 from kvdb.serve import run_serve
 
@@ -73,6 +74,10 @@ def main(argv: list[str] | None = None) -> int:
     checkpoint_p = subparsers.add_parser("checkpoint")
     checkpoint_p.add_argument("path")
 
+    # tui [path]
+    tui_p = subparsers.add_parser("tui")
+    tui_p.add_argument("path", nargs="?", default=None)
+
     args = parser.parse_args(argv)
 
     if args.command == "serve":
@@ -95,6 +100,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_compact(args.path)
     elif args.command == "checkpoint":
         return cmd_checkpoint(args.path)
+    elif args.command == "tui":
+        return cmd_tui(args.path)
 
     return 0
 
